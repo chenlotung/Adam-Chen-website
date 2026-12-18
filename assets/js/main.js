@@ -28,7 +28,6 @@
       nameSpacing: 5,
       tax: '統一編號 33284077',
       addr: '11502 台北市南港區三重路66號11樓',
-      addr2: '（南港軟體園區三期辦公大樓 · 南港辦公室）',
       file: 'Adam-Chen-陳洛桐-華城電機.png',
       done: '已下載名片圖片（1000 × 560，3 倍解析度）。',
       fail: '圖片產生失敗，請改用瀏覽器的「列印／另存為 PDF」。',
@@ -46,7 +45,6 @@
       nameSpacing: 0.5,
       tax: 'Tax ID 33284077',
       addr: '11F., No. 66, Sanchong Rd., Nangang Dist., Taipei City 11502, Taiwan (R.O.C.)',
-      addr2: 'Nangang Software Park Phase III Office Building',
       file: 'Adam-Chen-Fortune-Electric.png',
       done: 'Card image downloaded (1000 × 560 at 3×).',
       fail: 'Could not generate the image — please use your browser\u2019s Print / Save as PDF instead.',
@@ -297,12 +295,8 @@
       if (cico[4]) ctx.drawImage(cico[4], X, ty - 12, 16, 16);
       ctx.fillStyle = TEXT;
       setFont(ctx, '400', 14.5);
-      var aLines = wrapLines(ctx, d.addr, RX - tx, 2);
-      aLines.forEach(function (ln, i) { ctx.fillText(ln, tx, ty + i * 20); });
-      ctx.fillStyle = GREY;
-      setFont(ctx, '400', 12.5);
-      wrapLines(ctx, d.addr2, RX - tx, 2).forEach(function (ln, i) {
-        ctx.fillText(ln, tx, ty + aLines.length * 20 + i * 17);
+      wrapLines(ctx, d.addr, RX - tx, 2).forEach(function (ln, i) {
+        ctx.fillText(ln, tx, ty + i * 20);
       });
 
       var px = X, py = 448;
