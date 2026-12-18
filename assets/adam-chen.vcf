@@ -7,7 +7,8 @@ TITLE:硬體設計工程師 Electrical Engineer
 TEL;TYPE=WORK,VOICE:+886-2-2655-9520,9709
 EMAIL;TYPE=WORK,INTERNET:adam.chen@fortune.com.tw
 URL:https://www.fortune.com.tw
-ADR;TYPE=WORK:;;11F., No. 66, Sanchong Rd., Nangang Dist.;Taipei City;;115602;Taiwan (R.O.C.)
-LABEL;TYPE=WORK:115602 臺北市南港區三重路66號11樓
+ADR;TYPE=WORK:;;11F., No. 66, Sanchong Rd., Nangang Dist.;Taipei City;;11502;Taiwan (R.O.C.)
+LABEL;TYPE=WORK:11502 台北市南港區三重路66號11樓（南港軟體園區三期辦公大樓）
+GEO:25.0573718;121.6144999
 NOTE:統一編號 33284077
 END:VCARD

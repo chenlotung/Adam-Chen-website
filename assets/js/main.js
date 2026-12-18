@@ -27,7 +27,8 @@
       name: '陳洛桐',
       nameSpacing: 5,
       tax: '統一編號 33284077',
-      addr: '115602 臺北市南港區三重路66號11樓（南港辦公室）',
+      addr: '11502 台北市南港區三重路66號11樓',
+      addr2: '（南港軟體園區三期辦公大樓 · 南港辦公室）',
       file: 'Adam-Chen-陳洛桐-華城電機.png',
       done: '已下載名片圖片（1000 × 560，3 倍解析度）。',
       fail: '圖片產生失敗，請改用瀏覽器的「列印／另存為 PDF」。',
@@ -44,7 +45,8 @@
       name: 'Adam Chen',
       nameSpacing: 0.5,
       tax: 'Tax ID 33284077',
-      addr: '11F., No. 66, Sanchong Rd., Nangang Dist., Taipei City 115602, Taiwan (R.O.C.)',
+      addr: '11F., No. 66, Sanchong Rd., Nangang Dist., Taipei City 11502, Taiwan (R.O.C.)',
+      addr2: 'Nangang Software Park Phase III Office Building',
       file: 'Adam-Chen-Fortune-Electric.png',
       done: 'Card image downloaded (1000 × 560 at 3×).',
       fail: 'Could not generate the image — please use your browser\u2019s Print / Save as PDF instead.',
@@ -164,15 +166,27 @@
     return s;
   }
 
-  /* wrap a string onto at most `maxLines` lines */
+  /* wrap a string onto at most `maxLines` lines; breaks between CJK
+     characters too, so Chinese addresses wrap instead of overflowing */
   function wrapLines(ctx, text, maxW, maxLines) {
     if (ctx.measureText(text).width <= maxW) return [text];
-    var words = text.split(/(\s+)/), lines = [], cur = '';
-    for (var i = 0; i < words.length; i++) {
-      var next = cur + words[i];
-      if (ctx.measureText(next).width > maxW && cur) { lines.push(cur.trim()); cur = words[i].replace(/^\s+/, ''); }
-      else cur = next;
-      if (lines.length === maxLines - 1 && ctx.measureText(cur).width > maxW) break;
+    var chars = Array.from(text), lines = [], cur = '', i, lastSpace = -1;
+    for (i = 0; i < chars.length; i++) {
+      var ch = chars[i], next = cur + ch;
+      if (ch === ' ') lastSpace = cur.length;
+      if (ctx.measureText(next).width > maxW && cur) {
+        if (lastSpace > 0 && /[\u0020-\u024f]/.test(ch)) {
+          lines.push(cur.slice(0, lastSpace).trim());
+          cur = cur.slice(lastSpace).replace(/^\s+/, '') + ch;
+        } else {
+          lines.push(cur.trim());
+          cur = ch;
+        }
+        lastSpace = -1;
+        if (lines.length === maxLines - 1) { cur += chars.slice(i + 1).join(''); break; }
+      } else {
+        cur = next;
+      }
     }
     if (cur) lines.push(cur.trim());
     return lines.slice(0, maxLines);
@@ -283,8 +297,12 @@
       if (cico[4]) ctx.drawImage(cico[4], X, ty - 12, 16, 16);
       ctx.fillStyle = TEXT;
       setFont(ctx, '400', 14.5);
-      wrapLines(ctx, d.addr, RX - tx, 2).forEach(function (ln, i) {
-        ctx.fillText(ln, tx, ty + i * 20);
+      var aLines = wrapLines(ctx, d.addr, RX - tx, 2);
+      aLines.forEach(function (ln, i) { ctx.fillText(ln, tx, ty + i * 20); });
+      ctx.fillStyle = GREY;
+      setFont(ctx, '400', 12.5);
+      wrapLines(ctx, d.addr2, RX - tx, 2).forEach(function (ln, i) {
+        ctx.fillText(ln, tx, ty + aLines.length * 20 + i * 17);
       });
 
       var px = X, py = 448;
