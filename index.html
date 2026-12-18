@@ -7,24 +7,44 @@
 <meta name="description" content="陳洛桐 Adam Chen - 華城電機股份有限公司 Fortune Electric Co., Ltd. 執行長室／能源管理系統開發中心／硬體設計工程師">
 <meta name="theme-color" content="#1b3a8f">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
+<script>
+  /* set language before first paint to avoid a flash */
+  (function () {
+    var l;
+    try { l = localStorage.getItem('fe-lang'); } catch (e) {}
+    if (l !== 'en' && l !== 'zh') l = (navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.setAttribute('lang', l === 'en' ? 'en' : 'zh-Hant');
+  })();
+</script>
 </head>
 <body>
 
 <main class="page">
 
-  <section class="card" aria-label="名片">
+  <!-- ===== 語言切換 / language switch ===== -->
+  <div class="topbar">
+    <div class="langswitch" role="group" aria-label="Language 語言">
+      <button type="button" class="langswitch__btn" data-lang-btn="zh" lang="zh-Hant">中文</button>
+      <button type="button" class="langswitch__btn" data-lang-btn="en" lang="en">EN</button>
+    </div>
+  </div>
+
+  <section class="card" aria-label="名片 Business card">
 
     <!-- ===== 正面：品牌 ===== -->
     <div class="card__front">
       <div class="brand">
-        <img class="brand__logo" src="assets/img/logo.svg" alt="華城電機 TE 標誌" width="120" height="100">
-        <p class="brand__cn">華城電機</p>
-        <p class="brand__en">FORTUNE ELECTRIC</p>
+        <a class="brand__link" href="https://www.fortune.com.tw" target="_blank" rel="noopener noreferrer"
+           data-zh-title="華城電機官方網站" data-en-title="Fortune Electric official website">
+          <img class="brand__logo" src="assets/img/logo.svg" alt="華城電機 Fortune Electric" width="120" height="100">
+        </a>
+        <p class="brand__name is-zh" lang="zh-Hant">華城電機</p>
+        <p class="brand__name is-en" lang="en">FORTUNE ELECTRIC</p>
       </div>
 
-      <ul class="icons" aria-label="事業領域">
+      <ul class="icons" aria-label="事業領域 Business areas">
         <li class="icons__item">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <circle cx="12" cy="7" r="1.6"/>
@@ -63,28 +83,31 @@
     <div class="card__back">
 
       <header class="head">
-        <img class="head__logo" src="assets/img/logo.svg" alt="" width="120" height="100">
+        <a class="head__link" href="https://www.fortune.com.tw" target="_blank" rel="noopener noreferrer"
+           data-zh-title="華城電機官方網站" data-en-title="Fortune Electric official website">
+          <img class="head__logo" src="assets/img/logo.svg" alt="華城電機 Fortune Electric" width="120" height="100">
+        </a>
         <div class="head__text">
-          <h1 class="head__cn">華城電機股份有限公司</h1>
-          <p class="head__en">FORTUNE ELECTRIC CO., LTD.</p>
+          <p class="head__name is-zh" lang="zh-Hant">華城電機股份有限公司</p>
+          <p class="head__name is-en" lang="en">FORTUNE ELECTRIC CO., LTD.</p>
         </div>
       </header>
 
       <hr class="rule">
 
       <div class="role">
-        <p class="role__cn">
+        <p class="role__line is-zh" lang="zh-Hant">
           <span>執行長室</span><span>能源管理系統開發中心</span><span>硬體設計工程師</span>
         </p>
-        <p class="role__en">
+        <p class="role__line is-en" lang="en">
           <span>CEO Office</span><span>EMS Development Center</span><span>Electrical Engineer</span>
         </p>
       </div>
 
-      <h2 class="name">
-        <span class="name__cn">陳洛桐</span>
-        <span class="name__en">Adam Chen</span>
-      </h2>
+      <h1 class="name">
+        <span class="name__text is-zh" lang="zh-Hant">陳洛桐</span>
+        <span class="name__text is-en" lang="en">Adam Chen</span>
+      </h1>
 
       <ul class="contact">
         <li class="contact__row">
@@ -98,7 +121,10 @@
           <span class="contact__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 9h-3a15.3 15.3 0 0 0-1.1-5.2A8 8 0 0 1 18.9 11zM12 4.1c.8 1.1 1.6 3.2 1.8 6.9h-3.6c.2-3.7 1-5.8 1.8-6.9zM9.2 5.8A15.3 15.3 0 0 0 8.1 11h-3a8 8 0 0 1 4.1-5.2zM5.1 13h3a15.3 15.3 0 0 0 1.1 5.2A8 8 0 0 1 5.1 13zm6.9 6.9c-.8-1.1-1.6-3.2-1.8-6.9h3.6c-.2 3.7-1 5.8-1.8 6.9zm2.8-1.7a15.3 15.3 0 0 0 1.1-5.2h3a8 8 0 0 1-4.1 5.2z"/></svg>
           </span>
-          <a class="contact__link" href="https://www.fortune.com.tw" target="_blank" rel="noopener noreferrer">fortune.com.tw</a>
+          <a class="contact__link" href="https://www.fortune.com.tw" target="_blank" rel="noopener noreferrer">
+            <span>fortune.com.tw</span>
+            <span class="contact__tag" data-zh="公司官網" data-en="Corporate website">公司官網</span>
+          </a>
         </li>
 
         <li class="contact__row">
@@ -112,7 +138,7 @@
           <span class="contact__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M4 4h16v3H4zM4 9h16v2H4zM4 13h10v2H4zM4 17h10v2H4z"/></svg>
           </span>
-          <span class="contact__text">統一編號 33284077</span>
+          <span class="contact__text" data-zh="統一編號 33284077" data-en="Tax ID 33284077">統一編號 33284077</span>
         </li>
 
         <li class="contact__row contact__row--addr">
@@ -122,14 +148,14 @@
           <a class="contact__link contact__link--addr"
              href="https://www.google.com/maps/search/?api=1&amp;query=11F.%2C%20No.%2066%2C%20Sanchong%20Rd.%2C%20Nangang%20District%2C%20Taipei%20City%20115602%2C%20Taiwan"
              target="_blank" rel="noopener noreferrer">
-            <span>115602 臺北市南港區三重路66號11樓（南港辦公室）</span>
-            <span class="addr__en">11F., No. 66, Sanchong Rd., Nangang Dist., Taipei City 115602, Taiwan (R.O.C.)</span>
-            <span class="addr__hint">在 Google 地圖開啟 ↗</span>
+            <span class="addr__text is-zh" lang="zh-Hant">115602 臺北市南港區三重路66號11樓（南港辦公室）</span>
+            <span class="addr__text is-en" lang="en">11F., No. 66, Sanchong Rd., Nangang Dist., Taipei City 115602, Taiwan (R.O.C.)</span>
+            <span class="addr__hint" data-zh="在 Google 地圖開啟 ↗" data-en="Open in Google Maps ↗">在 Google 地圖開啟 ↗</span>
           </a>
         </li>
       </ul>
 
-      <ul class="certs" aria-label="認證">
+      <ul class="certs" aria-label="認證 Certifications">
         <li>ISO 9001</li>
         <li>ISO 14001</li>
         <li>ISO 45001</li>
@@ -137,10 +163,16 @@
       </ul>
 
       <div class="actions">
-        <button class="btn btn--primary" type="button" id="btn-image">下載名片圖片 (PNG)</button>
-        <a class="btn" href="assets/adam-chen.vcf" download>儲存聯絡人 (vCard)</a>
-        <a class="btn" href="mailto:adam.chen@fortune.com.tw">寄送郵件</a>
-        <a class="btn" href="tel:+886226559520,9709">撥打電話</a>
+        <button class="btn btn--primary" type="button" id="btn-image"
+                data-zh="下載名片圖片 (PNG)" data-en="Download card image (PNG)">下載名片圖片 (PNG)</button>
+        <a class="btn" href="assets/adam-chen.vcf" download
+           data-zh="儲存聯絡人 (vCard)" data-en="Save contact (vCard)">儲存聯絡人 (vCard)</a>
+        <a class="btn" href="https://www.fortune.com.tw" target="_blank" rel="noopener noreferrer"
+           data-zh="公司官網 ↗" data-en="Corporate website ↗">公司官網 ↗</a>
+        <a class="btn" href="mailto:adam.chen@fortune.com.tw"
+           data-zh="寄送郵件" data-en="Send email">寄送郵件</a>
+        <a class="btn" href="tel:+886226559520,9709"
+           data-zh="撥打電話" data-en="Call">撥打電話</a>
       </div>
       <p class="actions__note" id="dl-note" role="status" aria-live="polite"></p>
 
@@ -148,7 +180,9 @@
   </section>
 
   <footer class="foot">
-    <p>&copy; <span id="year">2026</span> Fortune Electric Co., Ltd. 華城電機股份有限公司</p>
+    <p>&copy; <span id="year">2026</span>
+      <span data-zh="華城電機股份有限公司" data-en="Fortune Electric Co., Ltd.">華城電機股份有限公司</span>
+    </p>
   </footer>
 
 </main>

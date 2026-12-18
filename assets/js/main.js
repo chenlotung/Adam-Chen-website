@@ -1,32 +1,61 @@
 /* =============================================================
    Adam Chen · Fortune Electric — digital business card
-   - current year
-   - "download card image" : renders the card onto a <canvas>
+   - whole-page language switch (中文 / EN), remembered per browser
+   - "download card image": renders the card onto a <canvas>
      and saves a PNG (no external libraries, works offline)
    ============================================================= */
 (function () {
   'use strict';
 
-  /* ---------- footer year ---------- */
-  var yearEl = document.getElementById('year');
-  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+  var LANG_KEY = 'fe-lang';
+  var root = document.documentElement;
 
-  /* ---------- data (single source of truth for the PNG) ---------- */
+  function currentLang() {
+    return root.getAttribute('data-lang') === 'en' ? 'en' : 'zh';
+  }
+
+  /* ---------- content (single source of truth for the PNG) ---------- */
   var D = {
-    brandCN: '華城電機',
-    brandEN: 'FORTUNE ELECTRIC',
-    companyCN: '華城電機股份有限公司',
-    companyEN: 'FORTUNE ELECTRIC CO., LTD.',
-    roleCN: '執行長室 ｜ 能源管理系統開發中心 ｜ 硬體設計工程師',
-    roleEN: 'CEO Office ｜ EMS Development Center ｜ Electrical Engineer',
-    nameCN: '陳洛桐',
-    nameEN: 'Adam Chen',
+    zh: {
+      brand: '華城電機',
+      brandSpacing: 7,
+      brandSize: 34,
+      company: '華城電機股份有限公司',
+      companyColor: '#8c1d18',
+      companySize: 26,
+      role: '執行長室 ｜ 能源管理系統開發中心 ｜ 硬體設計工程師',
+      name: '陳洛桐',
+      nameSpacing: 5,
+      tax: '統一編號 33284077',
+      addr: '115602 臺北市南港區三重路66號11樓（南港辦公室）',
+      file: 'Adam-Chen-陳洛桐-華城電機.png',
+      done: '已下載名片圖片（1000 × 560，3 倍解析度）。',
+      fail: '圖片產生失敗，請改用瀏覽器的「列印／另存為 PDF」。',
+      busy: '產生中…'
+    },
+    en: {
+      brand: 'FORTUNE ELECTRIC',
+      brandSpacing: 4.2,
+      brandSize: 22,
+      company: 'FORTUNE ELECTRIC CO., LTD.',
+      companyColor: '#13306e',
+      companySize: 24,
+      role: 'CEO Office ｜ EMS Development Center ｜ Electrical Engineer',
+      name: 'Adam Chen',
+      nameSpacing: 0.5,
+      tax: 'Tax ID 33284077',
+      addr: '11F., No. 66, Sanchong Rd., Nangang Dist., Taipei City 115602, Taiwan (R.O.C.)',
+      file: 'Adam-Chen-Fortune-Electric.png',
+      done: 'Card image downloaded (1000 × 560 at 3×).',
+      fail: 'Could not generate the image — please use your browser\u2019s Print / Save as PDF instead.',
+      busy: 'Generating…'
+    }
+  };
+
+  var COMMON = {
     phone: '02-2655-9520 #9709',
     web: 'fortune.com.tw',
     mail: 'adam.chen@fortune.com.tw',
-    tax: '統一編號 33284077',
-    addrCN: '115602 臺北市南港區三重路66號11樓（南港辦公室）',
-    addrEN: '11F., No. 66, Sanchong Rd., Nangang Dist., Taipei City 115602, Taiwan (R.O.C.)',
     certs: ['ISO 9001', 'ISO 14001', 'ISO 45001', 'Six Sigma']
   };
 
@@ -46,7 +75,48 @@
     '<rect x="82" y="43" width="17" height="12" fill="#ffffff"/>' +
     '<rect x="82" y="69" width="22" height="13" fill="#ffffff"/></svg>';
 
-  /* ---------- helpers ---------- */
+  /* =========================================================
+     language switch — switches the whole page
+     ========================================================= */
+  function applyLang(lang) {
+    lang = (lang === 'en') ? 'en' : 'zh';
+    root.setAttribute('data-lang', lang);
+    root.setAttribute('lang', lang === 'en' ? 'en' : 'zh-Hant');
+
+    /* text nodes carrying both languages */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-zh][data-en]'), function (el) {
+      el.textContent = el.getAttribute(lang === 'en' ? 'data-en' : 'data-zh');
+    });
+    /* link titles */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-zh-title][data-en-title]'), function (el) {
+      el.setAttribute('title', el.getAttribute(lang === 'en' ? 'data-en-title' : 'data-zh-title'));
+    });
+    /* toggle state */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lang-btn]'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-lang-btn') === lang));
+    });
+
+    document.title = lang === 'en'
+      ? 'Adam Chen | Fortune Electric Co., Ltd.'
+      : '陳洛桐 Adam Chen｜華城電機 Fortune Electric';
+
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    say('');
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-lang-btn]'), function (b) {
+    b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang-btn')); });
+  });
+
+  applyLang(currentLang());
+
+  /* footer year */
+  var yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  /* =========================================================
+     PNG renderer
+     ========================================================= */
   function svgToImage(svg) {
     return new Promise(function (resolve, reject) {
       var img = new Image();
@@ -56,7 +126,6 @@
     });
   }
 
-  /* serialise an inline <svg> from the page into a standalone, coloured SVG */
   function inlineSvg(el, fill) {
     var c = el.cloneNode(true);
     c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
@@ -67,7 +136,6 @@
 
   function setFont(ctx, weight, size) { ctx.font = weight + ' ' + size + 'px ' + FONT; }
 
-  /* letter-spaced text (ctx.letterSpacing is not universally supported) */
   function spaced(ctx, text, cx, y, gap) {
     var chars = Array.from(text), total = 0, i, w = [];
     for (i = 0; i < chars.length; i++) { w[i] = ctx.measureText(chars[i]).width; total += w[i] + gap; }
@@ -86,7 +154,6 @@
     ctx.closePath();
   }
 
-  /* shrink-to-fit single line */
   function fitText(ctx, text, maxW, weight, size, min) {
     var s = size;
     setFont(ctx, weight, s);
@@ -97,10 +164,26 @@
     return s;
   }
 
-  /* ---------- the renderer ---------- */
+  /* wrap a string onto at most `maxLines` lines */
+  function wrapLines(ctx, text, maxW, maxLines) {
+    if (ctx.measureText(text).width <= maxW) return [text];
+    var words = text.split(/(\s+)/), lines = [], cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var next = cur + words[i];
+      if (ctx.measureText(next).width > maxW && cur) { lines.push(cur.trim()); cur = words[i].replace(/^\s+/, ''); }
+      else cur = next;
+      if (lines.length === maxLines - 1 && ctx.measureText(cur).width > maxW) break;
+    }
+    if (cur) lines.push(cur.trim());
+    return lines.slice(0, maxLines);
+  }
+
   var W = 1000, H = 560, LEFT = 350, SCALE = 3;
 
-  function renderCard() {
+  function renderCard(lang) {
+    lang = lang || currentLang();
+    var d = D[lang];
+
     var canvas = document.createElement('canvas');
     canvas.width = W * SCALE;
     canvas.height = H * SCALE;
@@ -108,20 +191,20 @@
     ctx.scale(SCALE, SCALE);
     ctx.textBaseline = 'alphabetic';
 
-    var logoP = svgToImage(LOGO_SVG);
     var iconEls = Array.prototype.slice.call(document.querySelectorAll('.icons__item svg'));
     var contactEls = Array.prototype.slice.call(document.querySelectorAll('.contact__icon svg'));
-    var iconsP = Promise.all(iconEls.map(function (el) { return svgToImage(inlineSvg(el, '#ffffff')); }));
-    var cicoP = Promise.all(contactEls.map(function (el) { return svgToImage(inlineSvg(el, NAVY)); }));
 
-    return Promise.all([logoP, iconsP, cicoP]).then(function (res) {
+    return Promise.all([
+      svgToImage(LOGO_SVG),
+      Promise.all(iconEls.map(function (el) { return svgToImage(inlineSvg(el, '#ffffff')); })),
+      Promise.all(contactEls.map(function (el) { return svgToImage(inlineSvg(el, NAVY)); }))
+    ]).then(function (res) {
       var logo = res[0], icons = res[1], cico = res[2];
 
-      /* ---- white base ---- */
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, W, H);
 
-      /* ================= LEFT : brand ================= */
+      /* ---------- left : brand ---------- */
       var g = ctx.createLinearGradient(0, 0, LEFT, H);
       g.addColorStop(0, '#24499f');
       g.addColorStop(0.45, NAVY);
@@ -135,18 +218,13 @@
       ctx.stroke();
 
       var cx = LEFT / 2;
-      ctx.drawImage(logo, cx - 52, 62, 104, 87);
+      ctx.drawImage(logo, cx - 52, 150, 104, 87);
 
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'left';
-      setFont(ctx, '800', 34);
-      spaced(ctx, D.brandCN, cx, 205, 7);
+      setFont(ctx, '800', d.brandSize);
+      spaced(ctx, d.brand, cx, 290, d.brandSpacing);
 
-      ctx.fillStyle = 'rgba(255,255,255,.78)';
-      setFont(ctx, '600', 12);
-      spaced(ctx, D.brandEN, cx, 233, 3.6);
-
-      /* industry marks */
       var n = icons.length, gap = 56, startX = cx - ((n - 1) * gap) / 2, iy = 452;
       ctx.strokeStyle = 'rgba(255,255,255,.75)';
       ctx.lineWidth = 1.5;
@@ -158,29 +236,23 @@
         ctx.drawImage(im, x - 11, iy - 11, 22, 22);
       });
 
-      /* ================= RIGHT : details ================= */
-      var X = LEFT + 36, RX = W - 36, CW = RX - X, RX_W = RX;
+      /* ---------- right : details ---------- */
+      var X = LEFT + 36, RX = W - 36, CW = RX - X;
 
-      /* watermark */
       ctx.save();
       ctx.textAlign = 'right';
       ctx.fillStyle = 'rgba(27,58,143,.055)';
       setFont(ctx, '800', 96);
-      ctx.fillText('FORTUNE', RX_W, 548);
+      ctx.fillText('FORTUNE', RX, 548);
       ctx.restore();
       ctx.textAlign = 'left';
 
-      /* header */
       ctx.drawImage(logo, X, 36, 62, 52);
       var hx = X + 62 + 14;
-      ctx.fillStyle = RED;
-      fitText(ctx, D.companyCN, RX - hx, '800', 26, 16);
-      ctx.fillText(D.companyCN, hx, 66);
-      ctx.fillStyle = NAVY_INK;
-      fitText(ctx, D.companyEN, RX - hx, '700', 16, 11);
-      ctx.fillText(D.companyEN, hx, 89);
+      ctx.fillStyle = d.companyColor;
+      fitText(ctx, d.company, RX - hx, '800', d.companySize, 14);
+      ctx.fillText(d.company, hx, 74);
 
-      /* rule */
       ctx.strokeStyle = LINE;
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -188,26 +260,17 @@
       ctx.lineTo(RX, 116.5);
       ctx.stroke();
 
-      /* role */
       ctx.fillStyle = GREY2;
-      fitText(ctx, D.roleCN, CW, '600', 13.5, 10);
-      ctx.fillText(D.roleCN, X, 140);
-      ctx.fillStyle = GREY;
-      fitText(ctx, D.roleEN, CW, '400', 12, 9);
-      ctx.fillText(D.roleEN, X, 160);
+      fitText(ctx, d.role, CW, '600', 14, 10);
+      ctx.fillText(d.role, X, 146);
 
-      /* name */
       ctx.fillStyle = NAVY_INK;
       setFont(ctx, '800', 32);
       var nameW = 0;
-      Array.from(D.nameCN).forEach(function (ch) { nameW += ctx.measureText(ch).width + 5; });
-      spaced(ctx, D.nameCN, X + nameW / 2, 206, 5);
-      ctx.fillStyle = INK;
-      setFont(ctx, '700', 18);
-      ctx.fillText(D.nameEN, X + nameW + 10, 206);
+      Array.from(d.name).forEach(function (ch) { nameW += ctx.measureText(ch).width + d.nameSpacing; });
+      spaced(ctx, d.name, X + nameW / 2, 202, d.nameSpacing);
 
-      /* contact rows */
-      var rows = [D.phone, D.web, D.mail, D.tax];
+      var rows = [COMMON.phone, COMMON.web, COMMON.mail, d.tax];
       var ty = 248, tx = X + 26;
       rows.forEach(function (txt, i) {
         if (cico[i]) ctx.drawImage(cico[i], X, ty - 12, 16, 16);
@@ -217,19 +280,16 @@
         ty += 30;
       });
 
-      /* address */
       if (cico[4]) ctx.drawImage(cico[4], X, ty - 12, 16, 16);
       ctx.fillStyle = TEXT;
-      fitText(ctx, D.addrCN, RX - tx, '400', 14.5, 10);
-      ctx.fillText(D.addrCN, tx, ty);
-      ctx.fillStyle = GREY;
-      fitText(ctx, D.addrEN, RX - tx, '400', 12.5, 9);
-      ctx.fillText(D.addrEN, tx, ty + 19);
+      setFont(ctx, '400', 14.5);
+      wrapLines(ctx, d.addr, RX - tx, 2).forEach(function (ln, i) {
+        ctx.fillText(ln, tx, ty + i * 20);
+      });
 
-      /* certs */
       var px = X, py = 448;
       ctx.lineWidth = 1;
-      D.certs.forEach(function (c) {
+      COMMON.certs.forEach(function (c) {
         setFont(ctx, '700', 11);
         var w = ctx.measureText(c).width + 20;
         if (px + w > RX) { px = X; py += 26; }
@@ -241,10 +301,9 @@
         px += w + 6;
       });
 
-      /* footer note inside card */
       ctx.fillStyle = '#9aa3b2';
       setFont(ctx, '400', 10.5);
-      ctx.fillText('fortune.com.tw', X, H - 26);
+      ctx.fillText(COMMON.web, X, H - 26);
 
       return canvas;
     });
@@ -258,12 +317,13 @@
 
   if (btn) {
     btn.addEventListener('click', function () {
+      var lang = currentLang(), d = D[lang];
       btn.disabled = true;
       var label = btn.textContent;
-      btn.textContent = '產生中…';
+      btn.textContent = d.busy;
       say('');
 
-      renderCard().then(function (canvas) {
+      renderCard(lang).then(function (canvas) {
         return new Promise(function (resolve) {
           if (canvas.toBlob) canvas.toBlob(resolve, 'image/png');
           else resolve(null);
@@ -271,15 +331,15 @@
           var url = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
           var a = document.createElement('a');
           a.href = url;
-          a.download = 'Adam-Chen-陳洛桐-華城電機.png';
+          a.download = d.file;
           document.body.appendChild(a);
           a.click();
           a.remove();
           if (blob) setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-          say('已下載名片圖片（1000 × 560，3 倍解析度）。');
+          say(d.done);
         });
       }).catch(function (err) {
-        say('圖片產生失敗，請改用瀏覽器的「列印／另存為 PDF」。');
+        say(d.fail);
         console.error(err);
       }).then(function () {
         btn.disabled = false;
@@ -288,6 +348,6 @@
     });
   }
 
-  /* expose for testing */
   window.__renderCard = renderCard;
+  window.__applyLang = applyLang;
 })();
