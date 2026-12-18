@@ -220,7 +220,6 @@ a{color:inherit}
 .contact__link--addr{display:flex;flex-direction:column;gap:2px;border-bottom:0}
 .contact__link--addr:hover,.contact__link--addr:focus-visible{border-bottom:0}
 .addr__text{font-size:clamp(13.5px,1.7vw,14.5px);line-height:1.5}
-.addr__sub{display:block;font-size:12.5px;color:var(--muted);line-height:1.45}
 .addr__hint{font-size:12px;font-weight:600;color:var(--navy);margin-top:2px}
 
 /* website row tag */
