@@ -69,6 +69,17 @@ assets/adam-chen.vcf    vCard
 .nojekyll               GitHub Pages 不經 Jekyll 處理
 ```
 
+## 更新網站時注意（快取）
+
+GitHub Pages 會讓瀏覽器快取 CSS／JS 約 10 分鐘。`index.html` 引用時帶有版本號：
+
+```html
+<link rel="stylesheet" href="assets/css/style.css?v=20261218-2">
+<script src="assets/js/main.js?v=20261218-2"></script>
+```
+
+**每次修改 `style.css` 或 `main.js`，請把兩處的 `v=` 改成新的值**（例如當天日期加序號），訪客就會立刻拿到新檔，不會出現 HTML 已更新、樣式卻是舊的跑版情形。
+
 ## 本機預覽
 
 ```bash
