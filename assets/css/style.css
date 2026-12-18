@@ -348,3 +348,78 @@ html[data-lang="en"] .is-zh{display:none !important}
 }
 
 @media print{.topbar{display:none}}
+
+/* ============================================================
+   複製按鈕 / copy-to-clipboard buttons
+   ============================================================ */
+.contact__row > .contact__link,
+.contact__row > .contact__text{min-width:0}
+
+.copy-btn{
+  position:relative;
+  flex:none;
+  margin-left:auto;           /* line the buttons up on the right */
+  margin-top:-6px;
+  width:34px;height:34px;
+  display:grid;place-items:center;
+  padding:0;
+  border:1px solid transparent;
+  border-radius:9px;
+  background:transparent;
+  color:#8b93a3;
+  cursor:pointer;
+  transition:background .15s ease,color .15s ease,border-color .15s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.copy-btn:hover,
+.copy-btn:focus-visible{
+  background:rgba(27,58,143,.07);
+  border-color:rgba(27,58,143,.14);
+  color:var(--navy);
+}
+.copy-btn svg{
+  grid-area:1/1;
+  width:17px;height:17px;
+  fill:currentColor;
+  transition:opacity .15s ease,transform .15s ease;
+}
+.copy-btn__done{opacity:0;transform:scale(.6)}
+.copy-btn.is-copied{color:#15803d;background:rgba(21,128,61,.08);border-color:rgba(21,128,61,.18)}
+.copy-btn.is-copied .copy-btn__icon{opacity:0;transform:scale(.6)}
+.copy-btn.is-copied .copy-btn__done{opacity:1;transform:none}
+
+.copy-btn__tip{
+  position:absolute;
+  right:0;
+  bottom:calc(100% + 6px);
+  padding:3px 8px;
+  border-radius:6px;
+  background:#1c1c1e;
+  color:#fff;
+  font-size:11.5px;
+  font-weight:600;
+  white-space:nowrap;
+  opacity:0;
+  transform:translateY(4px);
+  transition:opacity .15s ease,transform .15s ease;
+  pointer-events:none;
+}
+.copy-btn.is-copied .copy-btn__tip{opacity:1;transform:none}
+
+/* bigger touch target on phones and tablets */
+@media (pointer:coarse){
+  .copy-btn{width:40px;height:40px;margin-top:-9px}
+  .copy-btn svg{width:19px;height:19px}
+}
+
+.sr-only{
+  position:absolute;
+  width:1px;height:1px;
+  margin:-1px;padding:0;
+  overflow:hidden;
+  clip:rect(0 0 0 0);
+  white-space:nowrap;
+  border:0;
+}
+
+@media print{.copy-btn{display:none}}

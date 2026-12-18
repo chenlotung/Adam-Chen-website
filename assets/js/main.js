@@ -89,7 +89,9 @@
     });
     /* link titles */
     Array.prototype.forEach.call(document.querySelectorAll('[data-zh-title][data-en-title]'), function (el) {
-      el.setAttribute('title', el.getAttribute(lang === 'en' ? 'data-en-title' : 'data-zh-title'));
+      var t = el.getAttribute(lang === 'en' ? 'data-en-title' : 'data-zh-title');
+      el.setAttribute('title', t);
+      if (el.tagName === 'BUTTON') el.setAttribute('aria-label', t);
     });
     /* toggle state */
     Array.prototype.forEach.call(document.querySelectorAll('[data-lang-btn]'), function (b) {
@@ -359,6 +361,57 @@
       });
     });
   }
+
+  /* =========================================================
+     copy-to-clipboard buttons
+     ========================================================= */
+  var COPY_MSG = {
+    zh: { ok: '已複製：', fail: '無法複製，請手動選取文字。' },
+    en: { ok: 'Copied: ', fail: 'Could not copy — please select the text manually.' }
+  };
+  var copyLive = document.getElementById('copy-live');
+
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);           /* iOS */
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(function () {
+        if (!legacyCopy(text)) throw new Error('copy failed');
+      });
+    }
+    return legacyCopy(text) ? Promise.resolve() : Promise.reject(new Error('copy failed'));
+  }
+
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.copy-btn') : null;
+    if (!b) return;
+    ev.preventDefault();
+    var lang = currentLang();
+    var text = b.getAttribute('data-copy') ||
+               b.getAttribute(lang === 'en' ? 'data-copy-en' : 'data-copy-zh') || '';
+    copyText(text).then(function () {
+      b.classList.add('is-copied');
+      clearTimeout(b._copyTimer);
+      b._copyTimer = setTimeout(function () { b.classList.remove('is-copied'); }, 1600);
+      if (copyLive) copyLive.textContent = COPY_MSG[lang].ok + text;
+    }).catch(function () {
+      if (copyLive) copyLive.textContent = COPY_MSG[lang].fail;
+    });
+  });
 
   window.__renderCard = renderCard;
   window.__applyLang = applyLang;
